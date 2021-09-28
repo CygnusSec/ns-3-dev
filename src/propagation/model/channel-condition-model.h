@@ -512,6 +512,7 @@ protected:
   
   Ptr<UniformRandomVariable> m_uniformVar; //!< uniform random variable
 
+
 private:
   /**
   * This method computes the channel condition based on a probabilistic model 
@@ -562,6 +563,11 @@ private:
 
   std::unordered_map<uint32_t, Item> m_channelConditionMap; //!< map to store the channel conditions
   Time m_updatePeriod; //!< the update period for the channel condition
+
+  // TODO review this description
+  double m_o2iThreshold {0}; //!< the threshold for determing what is the ration of channels with O2I
+  // TODO review this description
+  Ptr<UniformRandomVariable> m_uniformVarO2i; //!< uniform random variable that is used for the generation of the O2i conditions
 };
 
 /**
@@ -642,10 +648,6 @@ private:
    * \return the LOS probability
    */
   virtual double ComputePlos (Ptr<const MobilityModel> a, Ptr<const MobilityModel> b) const override;
-
-  // TODO check the implementation, fix it, add doxygen, etc...
-  virtual ChannelCondition::O2iConditionValue ComputeO2i (Ptr<const MobilityModel> a, Ptr<const MobilityModel> b) const override;
-
 };
 
 /**
