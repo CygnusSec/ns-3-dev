@@ -532,6 +532,8 @@ private:
    */
   virtual double ComputePlos (Ptr<const MobilityModel> a, Ptr<const MobilityModel> b) const = 0;
   
+  // TODO make this purely abstract function and all child classes should implement this
+  virtual ChannelCondition::O2iConditionValue ComputeO2i (Ptr<const MobilityModel> a, Ptr<const MobilityModel> b) const;
   /**
    * Compute the NLOS probability. By default returns 1 - PLOS
    *
@@ -640,6 +642,10 @@ private:
    * \return the LOS probability
    */
   virtual double ComputePlos (Ptr<const MobilityModel> a, Ptr<const MobilityModel> b) const override;
+
+  // TODO check the implementation, fix it, add doxygen, etc...
+  virtual ChannelCondition::O2iConditionValue ComputeO2i (Ptr<const MobilityModel> a, Ptr<const MobilityModel> b) const override;
+
 };
 
 /**
