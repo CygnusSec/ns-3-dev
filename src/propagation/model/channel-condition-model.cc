@@ -351,6 +351,14 @@ ThreeGppChannelConditionModel::GetChannelCondition (Ptr<const MobilityModel> a,
   return cond;
 }
 
+
+ChannelCondition::O2iConditionValue
+ThreeGppChannelConditionModel::ComputeO2i (Ptr<const MobilityModel> a, Ptr<const MobilityModel> b) const
+{
+  return ChannelCondition::O2iConditionValue::O2I;
+}
+
+
 Ptr<ChannelCondition>
 ThreeGppChannelConditionModel::ComputeChannelCondition (Ptr<const MobilityModel> a,
                                                         Ptr<const MobilityModel> b) const
@@ -383,6 +391,8 @@ ThreeGppChannelConditionModel::ComputeChannelCondition (Ptr<const MobilityModel>
       // NLOSv (added to support vehicular scenarios)
       cond->SetLosCondition (ChannelCondition::LosConditionValue::NLOSv);
     }
+
+  cond->SetO2iCondition (ComputeO2i (a, b));
 
   return cond;
 }
@@ -539,6 +549,31 @@ ThreeGppUmaChannelConditionModel::ComputePlos (Ptr<const MobilityModel> a,
     }
 
   return pLos;
+}
+
+ChannelCondition::O2iConditionValue
+ThreeGppUmaChannelConditionModel::ComputeO2i (Ptr<const MobilityModel> a,
+            Ptr<const MobilityModel> b) const
+{
+
+  // TODO this code should be changed to determine based on a and b positions,
+  // whether they are indoor or outdoor the o2i condition
+  // currently we just parametrize it, currently hardcoded with 0.8
+
+  Ptr<UniformRandomVariable> uniformVarO2i = CreateObject<UniformRandomVariable> ();
+  double o2iProb = uniformVarO2i->GetValue (0, 1);
+
+  // TODO another thing to be done is to allow more states, not only 02i and 020
+  if (o2iProb < 0.8) //put 0.8 as a parameter
+   {
+     NS_LOG_INFO ("Return 02i condition ....");
+     return ChannelCondition::O2iConditionValue::O2I;
+    }
+  else
+    {
+      NS_LOG_INFO ("Return 02o condition ....");
+      return ChannelCondition::O2iConditionValue::O2O;
+    }
 }
 
 // ------------------------------------------------------------------------- //
