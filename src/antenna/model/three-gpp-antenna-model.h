@@ -48,6 +48,16 @@ public:
   virtual double GetGainDb (Angles a) override;
 
   /**
+   * Set the vertical 3dB beamwidth of the antenna element.
+   */
+  void SetVerticalBeamwidth (double verticalBeamwidth);
+
+  /**
+   * Set the horizontal 3 dB beamwidth of the antenna element.
+   */
+  void SetHorizontalBeamwidth (double verticalBeamwidth);
+
+  /**
    * Get the vertical beamwidth of the antenna element.
    * \return the vertical beamwidth in degrees
    */
@@ -60,16 +70,31 @@ public:
   double GetHorizontalBeamwidth () const;
 
   /**
+   * Set the side-lobe attenuation in the vertical direction of the antenna element.
+   */
+  void SetSlaV (double slav);
+
+  /**
    * Get the side-lobe attenuation in the vertical direction of the antenna element.
    * \return side-lobe attenuation in the vertical direction in dB
    */
   double GetSlaV () const;
 
   /**
-   * Get the naximum attenuation of the antenna element.
+   * Set the maximum attenuation (Amax) of the antenna element.
+   */
+  void SetMaxAttenuation (double aMax);
+
+  /**
+   * Get the maximum attenuation of the antenna element.
    * \return the naximum attenuation in dB
    */
   double GetMaxAttenuation () const;
+
+  /**
+   * Set the maximum directional gain of the antenna element.
+   */
+  void SetAntennaElementGain (double geMax);
 
   /**
    * Get the maximum directional gain of the antenna element.

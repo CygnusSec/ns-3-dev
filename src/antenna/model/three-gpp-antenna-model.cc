@@ -31,6 +31,18 @@ NS_LOG_COMPONENT_DEFINE ("ThreeGppAntennaModel");
 NS_OBJECT_ENSURE_REGISTERED (ThreeGppAntennaModel);
 
 
+ThreeGppAntennaModel::ThreeGppAntennaModel (void)
+/*  : m_verticalBeamwidthDegrees {65},
+    m_horizontalBeamwidthDegrees {65},
+    m_aMax {30},
+    m_slaV {30},
+    m_geMax {8.0}   //Try to see if I can find the params for 17 dBis in 3GPP*/
+{}
+
+
+ThreeGppAntennaModel::~ThreeGppAntennaModel (void)
+{}
+
 TypeId
 ThreeGppAntennaModel::GetTypeId ()
 {
@@ -38,22 +50,55 @@ ThreeGppAntennaModel::GetTypeId ()
     .SetParent<AntennaModel> ()
     .SetGroupName ("Antenna")
     .AddConstructor<ThreeGppAntennaModel> ()
+    .AddAttribute ("Vertical3dBBeamwidth",
+                   "Vertical 3dB Beamwidth of the antenna element in degrees",
+                   DoubleValue (65),
+                   MakeDoubleAccessor (&ThreeGppAntennaModel::SetVerticalBeamwidth,
+                                       &ThreeGppAntennaModel::GetVerticalBeamwidth),
+                   MakeDoubleChecker<double> (0.0, 360))
+    .AddAttribute ("Horizontal3dBBeamwidth",
+                   "Horizontal 3dB Beamwidth of the antenna element in degrees",
+                   DoubleValue (65),
+                   MakeDoubleAccessor (&ThreeGppAntennaModel::SetHorizontalBeamwidth,
+                                       &ThreeGppAntennaModel::GetHorizontalBeamwidth),
+                   MakeDoubleChecker<double> (0.0, 360))
+    .AddAttribute ("aMax",
+                   "The maximum attenuation of the antenna element in dB",
+                   DoubleValue (30),
+                   MakeDoubleAccessor (&ThreeGppAntennaModel::SetMaxAttenuation,
+                                       &ThreeGppAntennaModel::GetMaxAttenuation),
+                   MakeDoubleChecker<double> ())
+    .AddAttribute ("Slav",
+                   "The side-lobe attenuation in the vertical direction of the"
+                   "antenna element in dB",
+                   DoubleValue (30),
+                   MakeDoubleAccessor (&ThreeGppAntennaModel::SetSlaV,
+                                       &ThreeGppAntennaModel::GetSlaV),
+                   MakeDoubleChecker<double> ())
+    .AddAttribute ("GeMax",
+                   "Maximum directional gain of an antenna element in dBi",
+                   DoubleValue (8.0),
+                   MakeDoubleAccessor (&ThreeGppAntennaModel::SetAntennaElementGain,
+                                       &ThreeGppAntennaModel::GetAntennaElementGain),
+                   MakeDoubleChecker<double> ())
   ;
   return tid;
 }
 
-ThreeGppAntennaModel::ThreeGppAntennaModel (void)
-  : m_verticalBeamwidthDegrees {65},
-    m_horizontalBeamwidthDegrees {65},
-    m_aMax {30},
-    m_slaV {30},
-    m_geMax {8.0}
-{}
+void
+ThreeGppAntennaModel::SetVerticalBeamwidth (double verticalBeamwidth)
+{
+  m_verticalBeamwidthDegrees = verticalBeamwidth;
+  std::cout << "ThreeGppAntennaModel Set verticalBeamwidth: " << verticalBeamwidth << std::endl;
+  std::cout << "ThreeGppAntennaModel Set m_verticalBeamwidthDegrees: " << m_verticalBeamwidthDegrees << std::endl;
 
+}
 
-ThreeGppAntennaModel::~ThreeGppAntennaModel (void)
-{}
-
+void
+ThreeGppAntennaModel::SetHorizontalBeamwidth (double horizontalBeamwidth)
+{
+  m_horizontalBeamwidthDegrees = horizontalBeamwidth;
+}
 
 double
 ThreeGppAntennaModel::GetVerticalBeamwidth () const
@@ -61,13 +106,17 @@ ThreeGppAntennaModel::GetVerticalBeamwidth () const
   return m_verticalBeamwidthDegrees;
 }
 
-
 double
 ThreeGppAntennaModel::GetHorizontalBeamwidth () const
 {
   return m_horizontalBeamwidthDegrees;
 }
 
+void
+ThreeGppAntennaModel::SetSlaV (double slav)
+{
+  m_slaV = slav;
+}
 
 double
 ThreeGppAntennaModel::GetSlaV () const
@@ -75,6 +124,11 @@ ThreeGppAntennaModel::GetSlaV () const
   return m_slaV;
 }
 
+void
+ThreeGppAntennaModel::SetMaxAttenuation (double aMax)
+{
+  m_aMax = aMax;
+}
 
 double
 ThreeGppAntennaModel::GetMaxAttenuation () const
@@ -82,6 +136,11 @@ ThreeGppAntennaModel::GetMaxAttenuation () const
   return m_aMax;
 }
 
+void
+ThreeGppAntennaModel::SetAntennaElementGain (double geMax)
+{
+  m_geMax = geMax;
+}
 
 double
 ThreeGppAntennaModel::GetAntennaElementGain () const
