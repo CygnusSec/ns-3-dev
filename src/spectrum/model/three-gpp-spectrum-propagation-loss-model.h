@@ -117,11 +117,11 @@ public:
    * \param bPhasedArrayModel the antenna array of the second node
    * \return the received PSD
    */
-  Ptr<SpectrumValue> DoCalcRxPowerSpectralDensity (Ptr<const SpectrumValue> txPsd,
-                                                   Ptr<const MobilityModel> a,
-                                                   Ptr<const MobilityModel> b,
-                                                   Ptr<const PhasedArrayModel> aPhasedArrayModel,
-                                                   Ptr<const PhasedArrayModel> bPhasedArrayModel) const override;
+  virtual Ptr<SpectrumValue> DoCalcRxPowerSpectralDensity (Ptr<const SpectrumValue> txPsd,
+                                                           Ptr<const MobilityModel> a,
+                                                           Ptr<const MobilityModel> b,
+                                                           Ptr<const PhasedArrayModel> aPhasedArrayModel,
+                                                           Ptr<const PhasedArrayModel> bPhasedArrayModel) const override;
 
 private:
   /**
