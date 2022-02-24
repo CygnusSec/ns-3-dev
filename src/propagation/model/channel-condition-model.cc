@@ -390,11 +390,9 @@ ThreeGppChannelConditionModel::GetChannelCondition (Ptr<const MobilityModel> a,
 }
 
 ChannelCondition::O2iConditionValue
-ThreeGppChannelConditionModel::ComputeO2i (Ptr<const MobilityModel> a, Ptr<const MobilityModel> b) const
+ThreeGppChannelConditionModel::ComputeO2i ([[maybe_unused]] Ptr<const MobilityModel> a,
+                                           [[maybe_unused]] Ptr<const MobilityModel> b) const
 {
-  NS_UNUSED (a);
-  NS_UNUSED (b);
-
   // TODO this code should be changed to determine based on a and b positions,
   // whether they are indoor or outdoor the o2i condition
   // currently we just parametrize it
