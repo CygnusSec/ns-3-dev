@@ -1863,7 +1863,7 @@ ThreeGppChannelModel::GetNewChannel (Ptr<const ThreeGppChannelParams> channelPar
     {
       raysPreComp[nIndex].resize (table3gpp->m_raysPerCluster);
     }
-  // pre-compute the terms which are independent from uIndex and sIndex 
+  // pre-compute the terms which are independent from uIndex and sIndex
   for (uint8_t nIndex = 0; nIndex < channelParams->m_reducedClusterNumber; nIndex++)
     {
       for (uint8_t mIndex = 0; mIndex < table3gpp->m_raysPerCluster; mIndex++)
@@ -1872,14 +1872,14 @@ ThreeGppChannelModel::GetNewChannel (Ptr<const ThreeGppChannelParams> channelPar
           NS_ASSERT (4 <= initialPhase.size ());
           double k = channelParams->m_crossPolarizationPowerRatios[nIndex][mIndex];
           double rxFieldPatternPhi, rxFieldPatternTheta, txFieldPatternPhi, txFieldPatternTheta;
-          std::tie (rxFieldPatternPhi, rxFieldPatternTheta) = uAntenna->GetElementFieldPattern (Angles (channelParams->m_rayAoaRadian[nIndex][mIndex], 
+          std::tie (rxFieldPatternPhi, rxFieldPatternTheta) = uAntenna->GetElementFieldPattern (Angles (channelParams->m_rayAoaRadian[nIndex][mIndex],
                                                                                                         channelParams->m_rayZoaRadian[nIndex][mIndex]));
-          std::tie (txFieldPatternPhi, txFieldPatternTheta) = sAntenna->GetElementFieldPattern (Angles (channelParams->m_rayAodRadian[nIndex][mIndex], 
+          std::tie (txFieldPatternPhi, txFieldPatternTheta) = sAntenna->GetElementFieldPattern (Angles (channelParams->m_rayAodRadian[nIndex][mIndex],
                                                                                                         channelParams->m_rayZodRadian[nIndex][mIndex]));
           raysPreComp[nIndex][mIndex] = std::complex<double> (cos (initialPhase[0]), sin (initialPhase[0])) * rxFieldPatternTheta * txFieldPatternTheta +
-                                        std::complex<double> (cos (initialPhase[1]), sin (initialPhase[1])) * std::sqrt (1 / k) * rxFieldPatternTheta * txFieldPatternPhi +
-                                        std::complex<double> (cos (initialPhase[2]), sin (initialPhase[2])) * std::sqrt (1 / k) * rxFieldPatternPhi * txFieldPatternTheta +
-                                        std::complex<double> (cos (initialPhase[3]), sin (initialPhase[3])) * rxFieldPatternPhi * txFieldPatternPhi;
+            std::complex<double> (cos (initialPhase[1]), sin (initialPhase[1])) * std::sqrt (1 / k) * rxFieldPatternTheta * txFieldPatternPhi +
+            std::complex<double> (cos (initialPhase[2]), sin (initialPhase[2])) * std::sqrt (1 / k) * rxFieldPatternPhi * txFieldPatternTheta +
+            std::complex<double> (cos (initialPhase[3]), sin (initialPhase[3])) * rxFieldPatternPhi * txFieldPatternPhi;
         }
     }
 
@@ -1911,7 +1911,7 @@ ThreeGppChannelModel::GetNewChannel (Ptr<const ThreeGppChannelParams> channelPar
                                                        + cos (rayZodRadian[nIndex][mIndex]) * sLoc.z);
                       // NOTE Doppler is computed in the CalcBeamformingGain function and is simplified to only account for the center angle of each cluster.
                       rays += raysPreComp[nIndex][mIndex] * std::complex<double> (cos (rxPhaseDiff), sin (rxPhaseDiff))
-                                                          * std::complex<double> (cos (txPhaseDiff), sin (txPhaseDiff));
+                        * std::complex<double> (cos (txPhaseDiff), sin (txPhaseDiff));
                     }
                   rays *= sqrt (channelParams->m_clusterPower[nIndex] / table3gpp->m_raysPerCluster);
                   hUsn[uIndex][sIndex][nIndex] = rays;
@@ -1937,7 +1937,7 @@ ThreeGppChannelModel::GetNewChannel (Ptr<const ThreeGppChannelParams> channelPar
                       std::tie (txFieldPatternPhi, txFieldPatternTheta) = sAntenna->GetElementFieldPattern (Angles (rayAodRadian[nIndex][mIndex], rayZodRadian[nIndex][mIndex]));
 
                       std::complex<double> raySub = raysPreComp[nIndex][mIndex] * std::complex<double> (cos (rxPhaseDiff), sin (rxPhaseDiff))
-                                                                                * std::complex<double> (cos (txPhaseDiff), sin (txPhaseDiff));
+                        * std::complex<double> (cos (txPhaseDiff), sin (txPhaseDiff));
 
                       switch (mIndex)
                         {
