@@ -278,26 +278,17 @@ uint32_t
 ThreeGppHttpVariables::GetNumOfEmbeddedObjects ()
 {
   // Validate parameters.
-  const uint32_t upperBound =
-    static_cast<uint32_t> (m_numOfEmbeddedObjectsRng->GetBound ());
-  if (upperBound <= m_numOfEmbeddedObjectsScale)
+  if (m_numOfEmbeddedObjectsBound <= m_numOfEmbeddedObjectsScale)
     {
       NS_FATAL_ERROR ("`NumOfEmbeddedObjectsMax` attribute "
                       << " must be greater than"
                       << " the `NumOfEmbeddedObjectsScale` attribute.");
     }
 
-  /*
-   * Repeatedly draw one new random value until it falls in the interval
-   * [scale, upperBound). The previous validation ensures this process does
-   * not loop indefinitely.
-   */
-  uint32_t value;
-  do
-    {
-      value = m_numOfEmbeddedObjectsRng->GetInteger ();
-    }
-  while ((value < m_numOfEmbeddedObjectsScale) || (value >= upperBound));
+  /* Bounded Pareto distribution: Draw a random variable (x) and if x < upperBound,
+   * then set x = upperBound. */
+  uint32_t value = std::min (m_numOfEmbeddedObjectsRng->GetInteger (), m_numOfEmbeddedObjectsBound);
+  value = std::max (value, m_numOfEmbeddedObjectsScale);
 
   /*
    * Normalize the random value with the scale parameter. The returned value
@@ -462,10 +453,8 @@ void
 ThreeGppHttpVariables::SetNumOfEmbeddedObjectsMax (uint32_t max)
 {
   NS_LOG_FUNCTION (this << max);
-  m_numOfEmbeddedObjectsRng->SetAttribute ("Bound",
-                                           DoubleValue (static_cast<double> (max)));
+  m_numOfEmbeddedObjectsBound = max;
 }
-
 
 void
 ThreeGppHttpVariables::SetNumOfEmbeddedObjectsShape (double shape)

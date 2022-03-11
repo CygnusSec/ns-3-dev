@@ -334,6 +334,8 @@ private:
   Ptr<ParetoRandomVariable>       m_numOfEmbeddedObjectsRng;
   /// Scale parameter for #m_numOfEmbeddedObjectsRng.
   uint32_t                        m_numOfEmbeddedObjectsScale;
+  /// Bound parameter for bounded #m_numOfEmbeddedObjectsRng.
+  uint32_t                        m_numOfEmbeddedObjectsBound;
   /**
    * Random variable for determining the length of reading time (in seconds).
    */
