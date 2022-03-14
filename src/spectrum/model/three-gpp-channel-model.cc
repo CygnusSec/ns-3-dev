@@ -1856,12 +1856,26 @@ ThreeGppChannelModel::GetNewChannel (Ptr<const ThreeGppChannelParams> channelPar
   Angles sAngle (uMob->GetPosition (), sMob->GetPosition ());
   Angles uAngle (sMob->GetPosition (), uMob->GetPosition ());
 
-  Complex2DVector raysPreComp;
+  Complex2DVector raysPreComp;  // contains part of the ray expression, cached as independent from the u- and s-indexes
+  Double2DVector sinCosA, sinSinA, cosZoA; // contain cached multiplications of sin and cos of the ZoA and AoA angles
+  Double2DVector sinCosD, sinSinD, cosZoD; // contain cached multiplications of sin and cos of the ZoD and AoD angles
   // resize to appropriate dimensions
   raysPreComp.resize (channelParams->m_reducedClusterNumber);
+  sinCosA.resize (channelParams->m_reducedClusterNumber);
+  sinSinA.resize (channelParams->m_reducedClusterNumber);
+  cosZoA.resize (channelParams->m_reducedClusterNumber);
+  sinCosD.resize (channelParams->m_reducedClusterNumber); 
+  sinSinD.resize (channelParams->m_reducedClusterNumber);
+  cosZoD.resize (channelParams->m_reducedClusterNumber);
   for (uint8_t nIndex = 0; nIndex < channelParams->m_reducedClusterNumber; nIndex++)
     {
       raysPreComp[nIndex].resize (table3gpp->m_raysPerCluster);
+      sinCosA[nIndex].resize (table3gpp->m_raysPerCluster);
+      sinSinA[nIndex].resize (table3gpp->m_raysPerCluster);
+      cosZoA[nIndex].resize (table3gpp->m_raysPerCluster);
+      sinCosD[nIndex].resize (table3gpp->m_raysPerCluster);
+      sinSinD[nIndex].resize (table3gpp->m_raysPerCluster);
+      cosZoD[nIndex].resize (table3gpp->m_raysPerCluster);
     }
   // pre-compute the terms which are independent from uIndex and sIndex
   for (uint8_t nIndex = 0; nIndex < channelParams->m_reducedClusterNumber; nIndex++)
@@ -1871,6 +1885,8 @@ ThreeGppChannelModel::GetNewChannel (Ptr<const ThreeGppChannelParams> channelPar
           DoubleVector initialPhase = channelParams->m_clusterPhase[nIndex][mIndex];
           NS_ASSERT (4 <= initialPhase.size ());
           double k = channelParams->m_crossPolarizationPowerRatios[nIndex][mIndex];
+
+          // cache the component of the "rays" terms which depend on the random angle of arrivals and departures and initial phases only
           double rxFieldPatternPhi, rxFieldPatternTheta, txFieldPatternPhi, txFieldPatternTheta;
           std::tie (rxFieldPatternPhi, rxFieldPatternTheta) = uAntenna->GetElementFieldPattern (Angles (channelParams->m_rayAoaRadian[nIndex][mIndex],
                                                                                                         channelParams->m_rayZoaRadian[nIndex][mIndex]));
@@ -1880,6 +1896,22 @@ ThreeGppChannelModel::GetNewChannel (Ptr<const ThreeGppChannelParams> channelPar
             std::complex<double> (cos (initialPhase[1]), sin (initialPhase[1])) * std::sqrt (1 / k) * rxFieldPatternTheta * txFieldPatternPhi +
             std::complex<double> (cos (initialPhase[2]), sin (initialPhase[2])) * std::sqrt (1 / k) * rxFieldPatternPhi * txFieldPatternTheta +
             std::complex<double> (cos (initialPhase[3]), sin (initialPhase[3])) * rxFieldPatternPhi * txFieldPatternPhi;
+
+          // cache the component of the "rxPhaseDiff" terms which depend on the random angle of arrivals only
+          double sinRayZoa = sin (rayZoaRadian[nIndex][mIndex]);
+          double sinRayAoa = cos (rayAoaRadian[nIndex][mIndex]);
+          double cosRayAoa = cos (rayAoaRadian[nIndex][mIndex]);
+          sinCosA[nIndex][mIndex] = sinRayZoa * cosRayAoa;
+          sinSinA[nIndex][mIndex] = sinRayZoa * sinRayAoa;
+          cosZoA[nIndex][mIndex] = cos (rayZoaRadian[nIndex][mIndex]);
+
+          // cache the component of the "txPhaseDiff" terms which depend on the random angle of departure only
+          double sinRayZod = sin (rayZodRadian[nIndex][mIndex]);
+          double sinRayAod = cos (rayAodRadian[nIndex][mIndex]);
+          double cosRayAod = cos (rayAodRadian[nIndex][mIndex]);
+          sinCosD[nIndex][mIndex] = sinRayZod * cosRayAod;
+          sinSinD[nIndex][mIndex] = sinRayZod * sinRayAod;
+          cosZoD[nIndex][mIndex] = cos (rayZodRadian[nIndex][mIndex]);
         }
     }
 
@@ -1902,13 +1934,14 @@ ThreeGppChannelModel::GetNewChannel (Ptr<const ThreeGppChannelParams> channelPar
                   for (uint8_t mIndex = 0; mIndex < table3gpp->m_raysPerCluster; mIndex++)
                     {
                       //lambda_0 is accounted in the antenna spacing uLoc and sLoc.
-                      double rxPhaseDiff = 2 * M_PI * (sin (rayZoaRadian[nIndex][mIndex]) * cos (rayAoaRadian[nIndex][mIndex]) * uLoc.x
-                                                       + sin (rayZoaRadian[nIndex][mIndex]) * sin (rayAoaRadian[nIndex][mIndex]) * uLoc.y
-                                                       + cos (rayZoaRadian[nIndex][mIndex]) * uLoc.z);
+                      double rxPhaseDiff = 2 * M_PI * (sinCosA[nIndex][mIndex] * uLoc.x
+                                                       + sinSinA[nIndex][mIndex] * uLoc.y
+                                                       + cosZoA[nIndex][mIndex] * uLoc.z);
 
-                      double txPhaseDiff = 2 * M_PI * (sin (rayZodRadian[nIndex][mIndex]) * cos (rayAodRadian[nIndex][mIndex]) * sLoc.x
-                                                       + sin (rayZodRadian[nIndex][mIndex]) * sin (rayAodRadian[nIndex][mIndex]) * sLoc.y
-                                                       + cos (rayZodRadian[nIndex][mIndex]) * sLoc.z);
+                      double txPhaseDiff = 2 * M_PI * (sinCosD[nIndex][mIndex] * sLoc.x
+                                                       + sinSinD[nIndex][mIndex] * sLoc.y
+                                                       + cosZoD[nIndex][mIndex] * sLoc.z);
+
                       // NOTE Doppler is computed in the CalcBeamformingGain function and is simplified to only account for the center angle of each cluster.
                       rays += raysPreComp[nIndex][mIndex] * std::complex<double> (cos (rxPhaseDiff), sin (rxPhaseDiff))
                         * std::complex<double> (cos (txPhaseDiff), sin (txPhaseDiff));
@@ -1925,16 +1958,13 @@ ThreeGppChannelModel::GetNewChannel (Ptr<const ThreeGppChannelParams> channelPar
                   for (uint8_t mIndex = 0; mIndex < table3gpp->m_raysPerCluster; mIndex++)
                     {
                       //ZML:Just remind me that the angle offsets for the 3 subclusters were not generated correctly.
-                      double rxPhaseDiff = 2 * M_PI * (sin (rayZoaRadian[nIndex][mIndex]) * cos (rayAoaRadian[nIndex][mIndex]) * uLoc.x
-                                                       + sin (rayZoaRadian[nIndex][mIndex]) * sin (rayAoaRadian[nIndex][mIndex]) * uLoc.y
-                                                       + cos (rayZoaRadian[nIndex][mIndex]) * uLoc.z);
-                      double txPhaseDiff = 2 * M_PI * (sin (rayZodRadian[nIndex][mIndex]) * cos (rayAodRadian[nIndex][mIndex]) * sLoc.x
-                                                       + sin (rayZodRadian[nIndex][mIndex]) * sin (rayAodRadian[nIndex][mIndex]) * sLoc.y
-                                                       + cos (rayZodRadian[nIndex][mIndex]) * sLoc.z);
+                      double rxPhaseDiff = 2 * M_PI * (sinCosA[nIndex][mIndex] * uLoc.x
+                                                       + sinSinA[nIndex][mIndex] * uLoc.y
+                                                       + cosZoA[nIndex][mIndex] * uLoc.z);
 
-                      double rxFieldPatternPhi, rxFieldPatternTheta, txFieldPatternPhi, txFieldPatternTheta;
-                      std::tie (rxFieldPatternPhi, rxFieldPatternTheta) = uAntenna->GetElementFieldPattern (Angles (rayAoaRadian[nIndex][mIndex], rayZoaRadian[nIndex][mIndex]));
-                      std::tie (txFieldPatternPhi, txFieldPatternTheta) = sAntenna->GetElementFieldPattern (Angles (rayAodRadian[nIndex][mIndex], rayZodRadian[nIndex][mIndex]));
+                      double txPhaseDiff = 2 * M_PI * (sinCosD[nIndex][mIndex] * sLoc.x
+                                                       + sinSinD[nIndex][mIndex] * sLoc.y
+                                                       + cosZoD[nIndex][mIndex] * sLoc.z);
 
                       std::complex<double> raySub = raysPreComp[nIndex][mIndex] * std::complex<double> (cos (rxPhaseDiff), sin (rxPhaseDiff))
                         * std::complex<double> (cos (txPhaseDiff), sin (txPhaseDiff));
