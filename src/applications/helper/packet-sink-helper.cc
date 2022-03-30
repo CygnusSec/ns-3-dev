@@ -33,6 +33,12 @@ PacketSinkHelper::PacketSinkHelper (std::string protocol, Address address)
 }
 
 void 
+PacketSinkHelper::SetTypeId (TypeId tid)
+{
+  m_factory.SetTypeId (tid);
+}
+
+void
 PacketSinkHelper::SetAttribute (std::string name, const AttributeValue &value)
 {
   m_factory.Set (name, value);

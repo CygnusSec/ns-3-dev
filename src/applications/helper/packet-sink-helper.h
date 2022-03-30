@@ -48,6 +48,13 @@ public:
   PacketSinkHelper (std::string protocol, Address address);
 
   /**
+   * Helper function used to set the underlying application typeId.
+   *
+   * \param tid the type of the application to set
+   */
+  void SetTypeId (TypeId tid);
+
+  /**
    * Helper function used to set the underlying application attributes.
    *
    * \param name the name of the application attribute to set
