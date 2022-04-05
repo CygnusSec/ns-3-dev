@@ -108,7 +108,6 @@ public:
 
 protected:
   virtual void DoDispose (void);
-private:
   // inherited from Application base class.
   virtual void StartApplication (void);    // Called at time specified by Start
   virtual void StopApplication (void);     // Called at time specified by Stop
@@ -117,7 +116,7 @@ private:
    * \brief Handle a packet received by the application
    * \param socket the receiving socket
    */
-  void HandleRead (Ptr<Socket> socket);
+  virtual void HandleRead (Ptr<Socket> socket);
   /**
    * \brief Handle an incoming connection
    * \param socket the incoming connection socket
