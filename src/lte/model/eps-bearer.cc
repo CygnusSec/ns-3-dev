@@ -199,6 +199,7 @@ EpsBearer::GetRequirementsRel15 ()
       ret.insert (std::make_pair (DGBR_DISCRETE_AUT_LARGE, std::make_tuple (false, 22,  10, 1.0e-4, 1358, 2000)));
       ret.insert (std::make_pair (DGBR_ITS,                std::make_tuple (false, 24,  30, 1.0e-5, 1354, 2000)));
       ret.insert (std::make_pair (DGBR_ELECTRICITY,        std::make_tuple (false, 21,  5,  1.0e-5,  255, 2000)));
+      ret.insert (std::make_pair (DGBR_INTER_SERV,         std::make_tuple (false, 25,  5,  1.0e-3,  500, 2000)));
     }
   return &ret;
 }
