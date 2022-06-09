@@ -106,39 +106,37 @@ LteRlcUm::DoTransmitPdcpPdu (Ptr<Packet> p)
 
   if (m_txBufferSize + p->GetSize () <= m_maxTxBufferSize)
     {
+      // discart the packet
+      uint32_t headOfLineDelayInMs = 0;
+      uint32_t discardTimerMs = (m_discardTimerMs > 0)? m_discardTimerMs : m_packetDelayBudgetMs;
 
-      if (m_enablePdcpDiscarding)
+      if (m_txBuffer.size () > 0)
         {
-          // discart the packet
-          uint32_t headOfLineDelayInMs = 0;
-          uint32_t discardTimerMs = (m_discardTimerMs > 0)? m_discardTimerMs : m_packetDelayBudgetMs;
-
-          if (m_txBuffer.size () > 0)
-            {
-              headOfLineDelayInMs = (Simulator::Now () - m_txBuffer.begin()->m_waitingSince).GetMilliSeconds ();
-            }
-          NS_LOG_UNCOND ("head of line delay in MS:" << headOfLineDelayInMs );
-          if (headOfLineDelayInMs > discardTimerMs)
-            {
-              NS_LOG_UNCOND ("Tx HOL is higher than this packet can allow. RLC SDU discarded");
-              NS_LOG_UNCOND ("headOfLineDelayInMs    = " << headOfLineDelayInMs);
-              NS_LOG_UNCOND ("m_packetDelayBudgetMs    = " << m_packetDelayBudgetMs);
-              NS_LOG_UNCOND ("packet size     = " << p->GetSize ());
-              m_txDropTrace (p);
-
-            }
+          headOfLineDelayInMs = (Simulator::Now () - m_txBuffer.begin()->m_waitingSince).GetMilliSeconds ();
         }
+      NS_LOG_LOGIC ("head of line delay in MS:" << headOfLineDelayInMs );
+      if (m_enablePdcpDiscarding && headOfLineDelayInMs > discardTimerMs)
+        {
+          NS_LOG_LOGIC ("Tx HOL is higher than this packet can allow. RLC SDU discarded");
+          NS_LOG_LOGIC ("headOfLineDelayInMs    = " << headOfLineDelayInMs);
+          NS_LOG_LOGIC ("m_packetDelayBudgetMs    = " << m_packetDelayBudgetMs);
+          NS_LOG_LOGIC ("packet size     = " << p->GetSize ());
+          m_txDropTrace (p);
 
-      /** Store PDCP PDU */
-      LteRlcSduStatusTag tag;
-      tag.SetStatus (LteRlcSduStatusTag::FULL_SDU);
-      p->AddPacketTag (tag);
+        }
+      else
+        {
+          /** Store PDCP PDU */
+          LteRlcSduStatusTag tag;
+          tag.SetStatus (LteRlcSduStatusTag::FULL_SDU);
+          p->AddPacketTag (tag);
 
-      NS_LOG_LOGIC ("Tx Buffer: New packet added");
-      m_txBuffer.push_back (TxPdu (p, Simulator::Now ()));
-      m_txBufferSize += p->GetSize ();
-      NS_LOG_LOGIC ("NumOfBuffers = " << m_txBuffer.size() );
-      NS_LOG_LOGIC ("txBufferSize = " << m_txBufferSize);
+          NS_LOG_LOGIC ("Tx Buffer: New packet added");
+          m_txBuffer.push_back (TxPdu (p, Simulator::Now ()));
+          m_txBufferSize += p->GetSize ();
+          NS_LOG_LOGIC ("NumOfBuffers = " << m_txBuffer.size() );
+          NS_LOG_LOGIC ("txBufferSize = " << m_txBufferSize);
+        }
     }
   else
     {
