@@ -426,6 +426,7 @@ UeManager::SetupDataRadioBearer (EpsBearer bearer, uint8_t bearerId, uint32_t gt
   Ptr<LteRlc> rlc = rlcObjectFactory.Create ()->GetObject<LteRlc> ();
   rlc->SetLteMacSapProvider (m_rrc->m_macSapProvider);
   rlc->SetRnti (m_rnti);
+  rlc->SetPacketDelayBudgetMs (bearer.GetPacketDelayBudgetMs ());
 
   drbInfo->m_rlc = rlc;
 
