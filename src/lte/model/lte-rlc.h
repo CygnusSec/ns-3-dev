@@ -83,6 +83,11 @@ public:
   void SetPacketDelayBudgetMs (uint16_t packetDelayBudget);
 
   /**
+   * \param qci
+   */
+  void SetQci (uint8_t qci);
+
+  /**
    *
    *
    * \param s the RLC SAP user to be used by this LTE_RLC
@@ -173,6 +178,7 @@ protected:
   uint16_t m_rnti; ///< RNTI
   uint8_t m_lcid; ///< LCID
   uint16_t m_packetDelayBudgetMs {UINT16_MAX}; //!< the packet delay budget in ms of the corresponding logical channel
+  uint16_t m_qci {0}; //!< the QCI value of the logical channel
 
   /**
    * Used to inform of a PDU delivery to the MAC SAP provider

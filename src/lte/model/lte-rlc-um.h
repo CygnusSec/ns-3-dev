@@ -146,6 +146,10 @@ private:
   EventId m_rbsTimer; ///< RBS timer
   bool m_enablePdcpDiscarding {false}; //!< whether to use the PDCP discarding (perform discarding at the moment of passing the PDCP SDU to RLC)
   uint32_t m_discardTimerMs {0}; //!< the discard timer value in milliseconds
+  bool m_useCustomTimers {false}; //!< whether to use the custom timers for PDCP discarding
+  uint32_t m_customTimerMsVoipQci1 {0}; //!< custom timer ms voip, assuming that VoIP is configured to use QCI=1, GBR_CONV_VOICE
+  uint32_t m_customTimerMsXrQci80 {0}; //!< custom timer in ms for AR, VR, CG, assuming that they are configured to use QCI=80, NGBR_LOW_LAT_EMBB
+  uint32_t m_customTimerMsXrQci87 {0}; //!< custom timer in ms for XR/VR assuming that VR is configured to use QCI=87, NGBR_LOW_LAT_EMBB or DGBR_INTER_SERV
 
   /**
    * Reassembling state

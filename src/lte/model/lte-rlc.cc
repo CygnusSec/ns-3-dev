@@ -151,6 +151,13 @@ LteRlc::SetPacketDelayBudgetMs (uint16_t packetDelayBudget)
 }
 
 void
+LteRlc::SetQci (uint8_t qci)
+{
+  NS_LOG_FUNCTION (this << + qci);
+  m_qci = qci;
+}
+
+void
 LteRlc::SetLteRlcSapUser (LteRlcSapUser * s)
 {
   NS_LOG_FUNCTION (this << s);

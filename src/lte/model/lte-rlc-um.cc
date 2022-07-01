@@ -71,7 +71,7 @@ LteRlcUm::GetTypeId (void)
     .AddAttribute ("EnablePdcpDiscarding",
                    "Whether to use the PDCP discarding, i.e., perform discarding at the moment "
                    "of passing the PDCP SDU to RLC) ",
-                   BooleanValue (true),
+                   BooleanValue (false),
                    MakeBooleanAccessor (&LteRlcUm::m_enablePdcpDiscarding),
                    MakeBooleanChecker ())
     .AddAttribute ("DiscardTimerMs",
@@ -81,6 +81,29 @@ LteRlcUm::GetTypeId (void)
                    UintegerValue (0),
                    MakeUintegerAccessor (&LteRlcUm::m_discardTimerMs),
                    MakeUintegerChecker<uint32_t> ())
+    .AddAttribute ("UseCustomTimers",
+                   "Whether to use custom timers for the PDCP discarding, "
+                   "e.g., 100ms for voip, 50 ms for AR",
+                   BooleanValue (false),
+                   MakeBooleanAccessor (&LteRlcUm::m_useCustomTimers),
+                   MakeBooleanChecker ())
+    .AddAttribute ("CustomTimerMsVoipQci1",
+                   "Custom VoIP discard timer assuming to use QCI 1.",
+                   UintegerValue (100),
+                   MakeUintegerAccessor (&LteRlcUm::m_customTimerMsVoipQci1),
+                   MakeUintegerChecker<uint32_t> ())
+    .AddAttribute ("CustomTimerMsXrQci80",
+                   "Custom XR discard timer when used QCI 80.",
+                   UintegerValue (50),
+                   MakeUintegerAccessor (&LteRlcUm::m_customTimerMsXrQci80),
+                   MakeUintegerChecker<uint32_t> ())
+    .AddAttribute ("CustomTimerMsXrQci87",
+                   "Custom Xr discard timer when using QCI 87.",
+                   UintegerValue (50),
+                   MakeUintegerAccessor (&LteRlcUm::m_customTimerMsXrQci87),
+                   MakeUintegerChecker<uint32_t> ())
+
+
     ;
   return tid;
 }
@@ -106,23 +129,49 @@ LteRlcUm::DoTransmitPdcpPdu (Ptr<Packet> p)
 
   if (m_txBufferSize + p->GetSize () <= m_maxTxBufferSize)
     {
-      // discart the packet
+      // determine the discard timer to use: 1) custom timer per QCI value, 2) the same discard timer for all flows (discardTimerMs), or to use packet delay budget
       uint32_t headOfLineDelayInMs = 0;
-      uint32_t discardTimerMs = (m_discardTimerMs > 0)? m_discardTimerMs : m_packetDelayBudgetMs;
+      uint32_t timer = 0;
+      if (m_useCustomTimers)
+        {
+          NS_ASSERT_MSG (m_qci!=0, "Qci must be configured in order to use custom discard timer.");
+          if (m_qci == 1)
+            {
+              timer = m_customTimerMsVoipQci1;
+            }
+          else if (m_qci == 80)
+            {
+              timer = m_customTimerMsXrQci80;
+            }
+          else if (m_qci == 87)
+            {
+              timer = m_customTimerMsXrQci87;
+            }
+          else
+            {
+              NS_LOG_WARN (" Custom discard activated, but no specific custom definition available for qci:" << +m_qci << " using the same value as for QCI=80");
+              timer = m_customTimerMsXrQci80;
+            }
+        }
+      else
+        {
+          timer = (m_discardTimerMs > 0)? m_discardTimerMs : m_packetDelayBudgetMs;
+        }
 
+      // obtain the HOL
       if (m_txBuffer.size () > 0)
         {
           headOfLineDelayInMs = (Simulator::Now () - m_txBuffer.begin()->m_waitingSince).GetMilliSeconds ();
         }
+
       NS_LOG_LOGIC ("head of line delay in MS:" << headOfLineDelayInMs );
-      if (m_enablePdcpDiscarding && headOfLineDelayInMs > discardTimerMs)
+      if (m_enablePdcpDiscarding && headOfLineDelayInMs > timer)
         {
           NS_LOG_LOGIC ("Tx HOL is higher than this packet can allow. RLC SDU discarded");
           NS_LOG_LOGIC ("headOfLineDelayInMs    = " << headOfLineDelayInMs);
           NS_LOG_LOGIC ("m_packetDelayBudgetMs    = " << m_packetDelayBudgetMs);
           NS_LOG_LOGIC ("packet size     = " << p->GetSize ());
           m_txDropTrace (p);
-
         }
       else
         {
