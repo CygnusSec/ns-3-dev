@@ -134,7 +134,6 @@ LteRlcUm::DoTransmitPdcpPdu (Ptr<Packet> p)
       uint32_t timer = 0;
       if (m_useCustomTimers)
         {
-          NS_ASSERT_MSG (m_qci!=0, "Qci must be configured in order to use custom discard timer.");
           if (m_qci == 1)
             {
               timer = m_customTimerMsVoipQci1;
@@ -149,7 +148,14 @@ LteRlcUm::DoTransmitPdcpPdu (Ptr<Packet> p)
             }
           else
             {
-              NS_LOG_WARN (" Custom discard activated, but no specific custom definition available for qci:" << +m_qci << " using the same value as for QCI=80");
+              if (m_qci==0)
+                {
+                  NS_LOG_DEBUG ("QCI == 0. QCI should be configured in order to use custom discard timer.");
+                }
+              else
+                {
+                  NS_LOG_WARN ("Custom discard activated, but no specific custom definition available for qci:" << +m_qci << " using the same value as for QCI=80");
+                }
               timer = m_customTimerMsXrQci80;
             }
         }
