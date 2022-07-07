@@ -220,9 +220,23 @@ LtePdcp::DoReceivePdu (Ptr<Packet> p)
   m_rxPdu(m_rnti, m_lcid, p->GetSize (), delay.GetNanoSeconds ());
 
   LtePdcpHeader pdcpHeader;
+
+  // ugly workaround to avoid the random error in RLC-PDCP:
+  // check if DC BIT is correct, if yes work normal, otherwise if DC BIT is not correct,
+  // then "workaround", i.e., discard this PDCP SDU because something went wrong during RLC reassembly
+  uint8_t byte_1 = 0;
+  p->CopyData (&byte_1, 1);
+  uint8_t dcBit = (byte_1 & 0x80) > 7;
+  if (dcBit != LtePdcpHeader::DATA_PDU)
+    {
+      NS_LOG_UNCOND ("This PDCP DC BIT is not correct. PDCP discards this SDU, "
+          "will not try to deserialize its header. This should not happen, "
+          "but we skip it while the solution is not found.");
+      return; // we ignore this PDCP SDU
+    }
+
   p->RemoveHeader (pdcpHeader);
   NS_LOG_LOGIC ("PDCP header: " << pdcpHeader);
-
   m_rxSequenceNumber = pdcpHeader.GetSequenceNumber () + 1;
   if (m_rxSequenceNumber > m_maxPdcpSn)
     {
