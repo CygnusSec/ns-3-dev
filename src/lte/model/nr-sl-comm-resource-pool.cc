@@ -161,6 +161,17 @@ NrSlCommResourcePool::GetNrSlCommOpportunities (uint64_t absIndexCurretSlot, uin
   uint16_t totalSlSymbols = LteRrcSap::GetSlLengthSymbolsValue (slBwpConfigCommon.slBwpGeneric.slLengthSymbols);
   uint16_t slSymbolStart =  LteRrcSap::GetSlStartSymbolValue(slBwpConfigCommon.slBwpGeneric.slStartSymbol);
 
+  //Check the validity of the T1 value: The selection of T1 is up to UE implementation under 0 ≤ T1 ≤ T_(proc,1)^SL, where T_(proc,1)^SL is defined in slots, based on document 3GPP TS 38.214 Section 8.1.4 and Table 8.1.4-2 depending on the numerology.
+  switch (numerology) {
+    case 0:
+       NS_ABORT_MSG_IF (t1 > 3, "T1 must be equal to or smaller than 3 in slots");
+    case 1:
+      NS_ABORT_MSG_IF (t1 > 5, "T1 must be equal to or smaller than 5 in slots");
+    case 2:
+      NS_ABORT_MSG_IF (t1 > 9, "T1 must be equal to or smaller than 9 in slots");
+    case 3:
+      NS_ABORT_MSG_IF (t1 > 17, "T1 must be equal to or smaller than 17 in slots");
+  }
 
   //t2_min as a function of numerology. Discussed in 3GPP meeting R1-2003807
   //also in TS 38.331 in SL-UE-SelectedConfigRP field descriptions
