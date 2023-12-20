@@ -144,24 +144,6 @@ class ValArray : public SimpleRefCount<ValArray<T>>
      * \param values valarray<T> that will be used to initialize elements of 3D array
      */
     ValArray(size_t numRows, size_t numCols, size_t numPages, std::valarray<T>&& values);
-    /** instruct the compiler to generate the implicitly declared destructor*/
-    virtual ~ValArray() = default;
-    /** instruct the compiler to generate the implicitly declared copy constructor*/
-    ValArray(const ValArray<T>&) = default;
-    /**
-     * \brief Copy assignment operator.
-     * Instruct the compiler to generate the implicitly declared copy assignment operator.
-     * \return a reference to the assigned object
-     */
-    ValArray& operator=(const ValArray<T>&) = default;
-    /** instruct the compiler to generate the implicitly declared move constructor*/
-    ValArray(ValArray<T>&&) = default;
-    /**
-     * \brief Move assignment operator.
-     * Instruct the compiler to generate the implicitly declared move assignment operator.
-     * \return a reference to the assigned object
-     */
-    ValArray<T>& operator=(ValArray<T>&&) = default;
     /**
      * \returns Number of rows
      */
