@@ -105,6 +105,15 @@ class SimpleRefCount : public PARENT
         return *this;
     }
 
+    /** instruct the compiler to generate the implicitly declared move constructor*/
+    SimpleRefCount(SimpleRefCount&&) = default;
+    /**
+     * \brief Move assignment operator.
+     * Instruct the compiler to generate the implicitly declared move assignment operator.
+     * \return a reference to the assigned object
+     */
+    SimpleRefCount& operator=(SimpleRefCount&&) = default;
+
     /**
      * Increment the reference count. This method should not be called
      * by user code. SimpleRefCount instances are expected to be used in
